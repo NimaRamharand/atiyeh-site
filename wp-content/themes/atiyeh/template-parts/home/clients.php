@@ -27,7 +27,7 @@ $atiyeh_track   = static function ( bool $clone ) use ( $atiyeh_clients ): void 
 };
 ?>
 <section class="clients" aria-labelledby="clients-title">
-	<h2 class="clients__title" id="clients-title">مورد اعتماد کارفرمایان</h2>
+	<h2 class="clients__title" id="clients-title"><?php echo atiyeh_ct( 'home.clients_title' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></h2>
 	<div class="marquee" dir="ltr">
 		<div class="marquee__track">
 			<?php $atiyeh_track( false ); ?>

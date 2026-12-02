@@ -5,7 +5,10 @@
  * @package Atiyeh
  */
 
-$atiyeh_words = array( 'پلاک کدپستی', 'آرشیو الکترونیک اسناد', 'بهنگام‌سازی کدپستی', 'آمارگیری میدانی', 'ژئوکدسازی', 'اسکن مدارک پزشکی' );
+$atiyeh_words = atiyeh_lines( atiyeh_c( 'home.ticker' ) );
+if ( ! $atiyeh_words ) {
+	return;
+}
 $atiyeh_group = static function () use ( $atiyeh_words ): void {
 	echo '<div class="ticker__group">';
 	foreach ( $atiyeh_words as $w ) {

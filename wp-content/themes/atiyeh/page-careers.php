@@ -25,7 +25,7 @@ while ( have_posts() ) :
 	if ( $atiyeh_intro ) {
 		echo '<div class="container"><div class="team__intro team__intro--top prose rv">' . $atiyeh_intro . '</div></div>'; // phpcs:ignore WordPress.Security.EscapeOutput
 	}
-	get_template_part( 'template-parts/blocks/icon-cards', null, array( 'items' => atiyeh_perks(), 'kicker' => 'چرا با ما', 'title' => 'کار در آمار پژوهان پارسیان', 'class' => 'perks' ) );
+	get_template_part( 'template-parts/blocks/icon-cards', null, array( 'items' => atiyeh_perks(), 'kicker' => (string) atiyeh_c( 'careers.perks_kicker' ), 'title' => (string) atiyeh_c( 'careers.perks_title' ), 'class' => 'perks' ) );
 	?>
 	<section class="container section-pad careers-page">
 		<div class="sec-head rv"><div><span class="kicker">موقعیت‌های فعال</span><h2 class="section-title">فرصت‌های شغلی</h2></div></div>
@@ -50,7 +50,7 @@ while ( have_posts() ) :
 		<?php endif; ?>
 
 		<div class="hire-steps" data-seen>
-			<h2 class="hire-steps__title rv">مسیر استخدام</h2>
+			<h2 class="hire-steps__title rv"><?php echo atiyeh_ct( 'careers.steps_title' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></h2>
 			<ol class="hire-steps__list">
 				<?php foreach ( atiyeh_hiring_steps() as [ $atiyeh_n, $atiyeh_t, $atiyeh_d ] ) : ?>
 					<li class="hire-step rv"><span class="hire-step__n"><?php echo esc_html( $atiyeh_n ); ?></span><b><?php echo esc_html( $atiyeh_t ); ?></b><span class="mut"><?php echo esc_html( $atiyeh_d ); ?></span></li>

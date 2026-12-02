@@ -34,19 +34,19 @@ function atiyeh_latin_digits( string $text ): string {
 function atiyeh_org_schema( string $id ): array {
 	$logo     = atiyeh_asset( 'img/icon/logo-512.png' );
 	$services = array();
-	foreach ( atiyeh_service_blocks() as $s ) {
+	foreach ( atiyeh_service_pages() as $s ) {
 		$services[] = array(
 			'@type'       => 'Offer',
 			'itemOffered' => array(
 				'@type'       => 'Service',
 				'name'        => $s['title'],
-				'description' => $s['lead'],
-				'url'         => atiyeh_page_url( 'services', '/' ) . '#' . $s['id'],
+				'description' => $s['excerpt'],
+				'url'         => $s['url'],
 			),
 		);
 	}
 	$credentials = array();
-	foreach ( atiyeh_licenses() as [ $title, $meta ] ) {
+	foreach ( atiyeh_licenses() as [ $title, $meta ] ) { // phpcs:ignore -- third item (scan image) unused here.
 		$credentials[] = array( '@type' => 'EducationalOccupationalCredential', 'name' => $title, 'credentialCategory' => $meta );
 	}
 	return array(

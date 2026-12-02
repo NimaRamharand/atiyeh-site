@@ -1,34 +1,20 @@
 <?php
 /**
- * Sample copy for the inner pages (about, services, company, team, licenses, org chart, careers, contact).
- *
- * The descriptive sentences are demo copy written for the two services; company facts we do not have
- * (names, years, licence numbers, figures, address) stay as «[ … ]» placeholders.
- * Page intros come from each page's own editor content, so the company can rewrite them in WordPress.
+ * Data for the inner pages. Lists the operator can edit come from the content store
+ * (پیشخوان ← محتوای سایت, defaults in inc/content/fields.php); atiyeh_service_blocks() is the
+ * source text the service pages were created from (inc/content/services.php).
  *
  * @package Atiyeh
  */
 
 /** Core values (about page). */
 function atiyeh_values(): array {
-	return array(
-		array( 'target', 'دقت در جزئیات', 'هر پلاک و هر سند با کنترل کیفیت چندمرحله‌ای بررسی می‌شود تا اطلاعات نادرست به دست کارفرما نرسد.' ),
-		array( 'award', 'تعهد به زمان‌بندی', 'برنامه اجرای هر پروژه پیش از شروع با کارفرما تنظیم می‌شود و گزارش پیشرفت به‌صورت منظم ارائه می‌شود.' ),
-		array( 'shield', 'امنیت اطلاعات', 'اسناد و داده‌های سازمان‌ها در فرایندی کنترل‌شده نگهداری می‌شوند و دسترسی به آن‌ها محدود و ثبت‌شده است.' ),
-		array( 'users', 'نیروی آموزش‌دیده', 'تیم‌های میدانی و اپراتورهای اسکن پیش از شروع هر پروژه آموزش می‌بینند و با دستورالعمل واحد کار می‌کنند.' ),
-	);
+	return array_map( static fn( array $r ): array => array( $r['icon'], $r['title'], $r['desc'] ), atiyeh_rows( 'about.values' ) );
 }
 
 /** Why-us reasons (company page). */
 function atiyeh_reasons(): array {
-	return array(
-		array( 'layers', 'تمرکز بر دو تخصص', 'به‌جای پراکندگی، تمام تجربه و تجهیزات خود را روی پلاک کدپستی و آرشیو دیجیتال متمرکز کرده‌ایم.' ),
-		array( 'pin', 'اجرای میدانی منظم', 'برداشت، نصب و بهنگام‌سازی نشانی‌ها با برنامه محله‌به‌محله و ثبت دقیق موقعیت انجام می‌شود.' ),
-		array( 'doc', 'اسکن با کیفیت بالا', 'اسناد با تنظیمات مناسب هر نوع کاغذ اسکن می‌شوند تا خوانا و قابل استناد باقی بمانند.' ),
-		array( 'chart', 'گزارش‌دهی شفاف', 'کارفرما در هر مرحله از پیشرفت کار، حجم انجام‌شده و موارد نیازمند پیگیری مطلع است.' ),
-		array( 'shield', 'حفاظت از داده', 'فرایندهای کار با اسناد محرمانه، از تحویل تا بازگرداندن نسخه کاغذی، کنترل‌شده است.' ),
-		array( 'clock', 'پشتیبانی پس از تحویل', 'پس از تحویل پروژه، برای رفع اشکال و پاسخ به پرسش‌های کارفرما در دسترس هستیم.' ),
-	);
+	return array_map( static fn( array $r ): array => array( $r['icon'], $r['title'], $r['desc'] ), atiyeh_rows( 'company.reasons' ) );
 }
 
 /**
@@ -126,14 +112,7 @@ function atiyeh_service_blocks(): array {
 
 /** Licences and certificates (company profile, page 7): [title, issuer / grade]. */
 function atiyeh_licenses(): array {
-	return array(
-		array( 'گواهینامه صلاحیت شرکت‌های آماری', 'مرکز آمار ایران · پایه ۲' ),
-		array( 'گواهینامه صلاحیت انفورماتیک', 'سازمان برنامه و بودجه · پایه ۴' ),
-		array( 'پروانه فعالیت نظام صنفی رایانه‌ای', 'سازمان نظام صنفی رایانه‌ای استان اصفهان' ),
-		array( 'گواهینامه صلاحیت ایمنی امور پیمانکاری', 'اداره کل تعاون، کار و رفاه اجتماعی' ),
-		array( 'گواهینامه رتبه‌بندی خدمات، پشتیبانی و فنی‌مهندسی', 'اداره کل تعاون، کار و رفاه اجتماعی' ),
-		array( 'مجوز دفتر مشاوره و خدمات کارآفرینی', 'اداره کل تعاون، کار و رفاه اجتماعی' ),
-	);
+	return array_map( static fn( array $r ): array => array( $r['title'], $r['meta'], $r['image'] ), atiyeh_rows( 'licenses.items' ) );
 }
 
 /** FAQ (services page). */
@@ -150,31 +129,21 @@ function atiyeh_faq(): array {
 
 /** Careers perks and hiring steps. */
 function atiyeh_perks(): array {
-	return array(
-		array( 'users', 'کار در تیمی منسجم', 'در کنار نیروهای باتجربه، روی پروژه‌های شهری و سازمانی کار کنید.' ),
-		array( 'growth', 'آموزش و رشد', 'پیش از شروع هر پروژه آموزش‌های لازم را می‌بینید و مسیر پیشرفت شغلی روشن است.' ),
-		array( 'clock', 'برنامه کاری مشخص', 'ساعات و محل کار برای هر پروژه از قبل مشخص و اعلام می‌شود.' ),
-		array( 'spark', 'کار اثرگذار', 'نتیجه کار شما در نظم نشانی‌های شهر و ماندگاری اسناد دیده می‌شود.' ),
-	);
+	return array_map( static fn( array $r ): array => array( $r['icon'], $r['title'], $r['desc'] ), atiyeh_rows( 'careers.perks' ) );
 }
 
 /** Hiring steps. */
 function atiyeh_hiring_steps(): array {
-	return array(
-		array( '۱', 'ارسال رزومه', 'فرم پایین همین صفحه را تکمیل و رزومه را پیوست کنید.' ),
-		array( '۲', 'بررسی رزومه', 'رزومه شما توسط واحد منابع انسانی بررسی می‌شود.' ),
-		array( '۳', 'مصاحبه', 'در صورت تناسب، برای مصاحبه با شما تماس می‌گیریم.' ),
-		array( '۴', 'شروع همکاری', 'پس از دوره آموزشی، به تیم پروژه می‌پیوندید.' ),
-	);
+	$out = array();
+	foreach ( atiyeh_rows( 'careers.steps' ) as $i => $r ) {
+		$out[] = array( atiyeh_fa_num( $i + 1 ), $r['title'], $r['desc'] );
+	}
+	return $out;
 }
 
 /** What happens after a service request. */
 function atiyeh_request_steps(): array {
-	return array(
-		array( 'mail', 'دریافت درخواست', 'درخواست شما ثبت و به کارشناس مربوط ارجاع می‌شود.' ),
-		array( 'phone', 'تماس کارشناس', 'برای دریافت جزئیات و بررسی نیاز با شما تماس می‌گیریم.' ),
-		array( 'doc', 'ارائه پیشنهاد', 'برنامه اجرا و برآورد هزینه به‌صورت مکتوب ارسال می‌شود.' ),
-	);
+	return array_map( static fn( array $r ): array => array( $r['icon'], $r['title'], $r['desc'] ), atiyeh_rows( 'request.steps' ) );
 }
 
 /** The four «درباره ما» sub-pages: slug => [title, icon, description]. */
@@ -189,15 +158,14 @@ function atiyeh_about_children(): array {
 
 /** Org chart (sample structure until the company provides its own). */
 function atiyeh_org_chart(): array {
+	$units = array();
+	foreach ( atiyeh_rows( 'org.units' ) as $r ) {
+		$units[] = array( $r['title'], atiyeh_lines( $r['teams'] ), $r['manager'] );
+	}
 	return array(
-		'top'   => array( 'هیئت مدیره', '[ نام اعضا ]' ),
-		'ceo'   => array( 'مدیرعامل', atiyeh_contact( 'ceo' ) ),
-		'units' => array(
-			array( 'واحد پلاک کدپستی', array( 'تولید پلاک', 'نصب میدانی', 'بهنگام‌سازی' ) ),
-			array( 'واحد آرشیو الکترونیک', array( 'اسکن اسناد', 'نمایه‌سازی', 'بازیابی و پشتیبان' ) ),
-			array( 'واحد آمار و داده', array( 'آمارگیری میدانی', 'استخراج و داده‌آمایی' ) ),
-			array( 'واحد اداری و مالی', array( 'منابع انسانی', 'امور مالی' ) ),
-		),
+		'top'   => array( (string) atiyeh_c( 'org.top_label' ), (string) atiyeh_c( 'org.top_name' ) ),
+		'ceo'   => array( (string) atiyeh_c( 'org.ceo_label' ), (string) atiyeh_c( 'org.ceo_name' ) ),
+		'units' => $units,
 	);
 }
 

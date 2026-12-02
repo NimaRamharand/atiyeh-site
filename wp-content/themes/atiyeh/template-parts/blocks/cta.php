@@ -13,9 +13,9 @@
 		<div class="cta__ring spin" aria-hidden="true"></div>
 		<div class="cta__bubble float" aria-hidden="true"></div>
 		<div class="cta__text">
-			<span class="kicker kicker--pale">شروع همکاری</span>
-			<h2 class="cta__title split-me"><?php echo esc_html( $args['title'] ?? 'پروژه‌ای در نظر دارید؟' ); ?></h2>
-			<p class="cta__desc"><?php echo esc_html( $args['desc'] ?? 'درباره پلاک کدپستی یا آرشیو دیجیتال اسناد با کارشناسان ما صحبت کنید.' ); ?></p>
+			<span class="kicker kicker--pale"><?php echo atiyeh_ct( 'general.cta_kicker' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
+			<h2 class="cta__title split-me"><?php echo esc_html( $args['title'] ?? (string) atiyeh_c( 'general.cta_title' ) ); ?></h2>
+			<p class="cta__desc"><?php echo esc_html( $args['desc'] ?? (string) atiyeh_c( 'general.cta_desc' ) ); ?></p>
 		</div>
 		<div class="cta__btns">
 			<a class="btn btn--white" href="<?php echo esc_url( atiyeh_page_url( 'request', '/#request' ) ); ?>">درخواست خدمات <span class="ar" aria-hidden="true">←</span></a>

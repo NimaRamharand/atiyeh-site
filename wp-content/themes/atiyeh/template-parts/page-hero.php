@@ -11,7 +11,16 @@
 $atiyeh_title  = $args['title'] ?? get_the_title();
 $atiyeh_kicker = $args['kicker'] ?? '';
 $atiyeh_desc   = $args['desc'] ?? '';
-$atiyeh_img    = $args['img'] ?? '';
+$atiyeh_img    = isset( $args['img'] ) ? atiyeh_img( $args['img'] ) : '';
+// On pages, the operator's «خلاصه» (excerpt) and «تصویر شاخص» (featured image) win over the defaults.
+if ( is_page() && ! isset( $args['title'] ) ) {
+	if ( has_excerpt() ) {
+		$atiyeh_desc = get_the_excerpt();
+	}
+	if ( has_post_thumbnail() ) {
+		$atiyeh_img = (string) get_the_post_thumbnail_url( null, 'large' );
+	}
+}
 $atiyeh_crumbs = array( array( 'خانه', home_url( '/' ) ) );
 if ( is_page() ) {
 	foreach ( array_reverse( get_post_ancestors( get_the_ID() ) ) as $atiyeh_anc ) {
@@ -43,7 +52,7 @@ if ( is_page() ) {
 		</div>
 		<?php if ( $atiyeh_img ) : ?>
 			<div class="page-hero__visual" aria-hidden="true">
-				<div class="page-hero__blob"><img src="<?php echo esc_url( atiyeh_asset( 'img/' . $atiyeh_img ) ); ?>" alt="" class="pimg" width="520" height="520" fetchpriority="high" decoding="async"></div>
+				<div class="page-hero__blob"><img src="<?php echo esc_url( $atiyeh_img ); ?>" alt="" class="pimg" width="520" height="520" fetchpriority="high" decoding="async"></div>
 				<div class="page-hero__orbit spin"></div>
 				<div class="page-hero__shape page-hero__shape--sq float"></div>
 				<div class="page-hero__shape page-hero__shape--dot float2"></div>

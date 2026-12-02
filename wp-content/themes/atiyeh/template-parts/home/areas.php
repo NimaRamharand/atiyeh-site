@@ -11,8 +11,8 @@ $atiyeh_services = atiyeh_page_url( 'services', '/#areas' );
 	<?php atiyeh_wave( 'M0 0H1440V40C1200 100 960 10 720 50S240 100 0 30Z', 'var(--c-page)', 'areas__wave-top' ); ?>
 	<div class="container areas__inner">
 		<div class="sec-head rv">
-			<div><span class="kicker">خدمات</span><h2 class="section-title">حوزه‌های فعالیت</h2></div>
-			<p class="sec-head__desc">از برداشت و بهنگام‌سازی کدپستی و نصب پلاک تا اسکن عمده اسناد.</p>
+			<div><span class="kicker"><?php echo atiyeh_ct( 'home.areas_kicker' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span><h2 class="section-title"><?php echo atiyeh_ct( 'home.areas_title' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></h2></div>
+			<p class="sec-head__desc"><?php echo atiyeh_ct( 'home.areas_desc' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
 		</div>
 		<ul class="areas__grid" role="list">
 			<?php foreach ( atiyeh_home_areas() as [ $n, $title, $desc ] ) : ?>

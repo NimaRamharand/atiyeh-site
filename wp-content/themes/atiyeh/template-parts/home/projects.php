@@ -9,7 +9,7 @@ $atiyeh_terms = atiyeh_service_terms();
 ?>
 <section class="projects container" id="projects" data-filter>
 	<div class="sec-head rv">
-		<div><span class="kicker">نمونه کارها</span><h2 class="section-title">پروژه‌های شاخص</h2></div>
+		<div><span class="kicker"><?php echo atiyeh_ct( 'home.projects_kicker' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span><h2 class="section-title"><?php echo atiyeh_ct( 'home.projects_title' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></h2></div>
 		<div class="chips" role="group" aria-label="فیلتر بر اساس خدمت">
 			<button type="button" class="chip chip--btn is-active" aria-pressed="true" data-filter-btn="all">همه</button>
 			<?php foreach ( $atiyeh_terms as $slug => $label ) : ?>

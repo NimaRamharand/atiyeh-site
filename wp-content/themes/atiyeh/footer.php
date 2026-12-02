@@ -12,8 +12,8 @@
 	<div class="site-footer__inner">
 		<div class="site-footer__about rv">
 			<b class="site-footer__name"><span class="site-footer__mark" aria-hidden="true"><?php echo atiyeh_logo_svg( true, 46 ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span><?php bloginfo( 'name' ); ?></b>
-			<p>پلاک کدپستی · آرشیو دیجیتال اسناد</p>
-			<p class="site-footer__blurb">تولید و نصب پلاک کدپستی، بهنگام‌سازی نشانی‌ها و تبدیل اسناد کاغذی به آرشیو دیجیتال قابل جستجو؛ با دقت میدانی و امنیت اطلاعات.</p>
+			<p><?php echo atiyeh_ct( 'general.footer_tagline' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
+			<p class="site-footer__blurb"><?php echo atiyeh_ct( 'general.footer_blurb' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
 		</div>
 
 		<nav class="site-footer__col rv" aria-label="دسترسی سریع">
@@ -30,6 +30,18 @@
 			);
 			?>
 		</nav>
+
+		<?php $atiyeh_footer_services = atiyeh_service_pages(); ?>
+		<?php if ( $atiyeh_footer_services ) : ?>
+			<nav class="site-footer__col site-footer__col--services rv" aria-label="خدمات">
+				<b class="site-footer__title">خدمات</b>
+				<ul class="site-footer__links">
+					<?php foreach ( $atiyeh_footer_services as $atiyeh_fs ) : ?>
+						<li><a class="nav-a" href="<?php echo esc_url( $atiyeh_fs['url'] ); ?>"><?php echo esc_html( $atiyeh_fs['card'] ); ?></a></li>
+					<?php endforeach; ?>
+				</ul>
+			</nav>
+		<?php endif; ?>
 
 		<div class="site-footer__col rv">
 			<b class="site-footer__title">تماس</b>

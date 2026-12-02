@@ -1,0 +1,20 @@
+/* پیشخوان ← محتوای سایت */
+.atiyeh-content { max-width: 1100px; }
+.atiyeh-content__intro { font-size: 14px; margin: 6px 0 18px; }
+.atiyeh-field { background: #fff; border: 1px solid #dcdcde; border-radius: 10px; padding: 14px 18px; margin-bottom: 12px; }
+.atiyeh-field__label { display: block; font-weight: 700; font-size: 14px; margin-bottom: 8px; }
+.atiyeh-field .large-text { width: 100%; }
+.atiyeh-repeater__rows { display: grid; gap: 10px; margin-bottom: 10px; }
+.atiyeh-row { border: 1px solid #e0e6ef; border-radius: 10px; background: #f6f8fb; padding: 10px 14px; }
+.atiyeh-row__tools { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; font-size: 12px; }
+.atiyeh-row__n { font-weight: 700; color: #1757b8; margin-left: auto; }
+.atiyeh-row__remove { color: #b32d2e !important; }
+.atiyeh-row__fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 14px; }
+.atiyeh-subfield label { display: block; font-size: 12px; color: #50575e; margin-bottom: 3px; }
+.atiyeh-subfield input[type=text], .atiyeh-subfield textarea, .atiyeh-subfield select { width: 100%; }
+.atiyeh-subfield--textarea, .atiyeh-subfield--lines { grid-column: 1 / -1; }
+.atiyeh-image { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.atiyeh-image__preview img { display: block; width: 120px; height: 80px; object-fit: cover; border-radius: 8px; border: 1px solid #dcdcde; }
+.atiyeh-image__preview em { color: #8c8f94; font-size: 12px; }
+.atiyeh-icon-preview { display: inline-flex; vertical-align: middle; margin-right: 8px; color: #1757b8; }
+.atiyeh-content__actions { position: sticky; bottom: 0; background: #f0f0f1; padding: 12px 0; display: flex; gap: 10px; align-items: center; }

@@ -5,7 +5,8 @@
  * @package Atiyeh
  */
 
-$atiyeh_roles = array( 'اپراتور اسکن', 'همگام‌ساز', 'نصاب پلاک کدپستی' );
+// Role chips = titles of the active job openings (فرصت‌های شغلی).
+$atiyeh_roles = post_type_exists( 'job' ) ? wp_list_pluck( get_posts( array( 'post_type' => 'job', 'numberposts' => 8, 'orderby' => 'menu_order', 'order' => 'ASC', 'meta_key' => '_atiyeh_active', 'meta_value' => '1' ) ), 'post_title' ) : array(); // phpcs:ignore WordPress.DB.SlowDBQuery
 ?>
 <section class="careers container" id="careers">
 	<div class="careers__card rvs">
@@ -13,8 +14,8 @@ $atiyeh_roles = array( 'اپراتور اسکن', 'همگام‌ساز', 'نصا
 		<div class="careers__bubble float" aria-hidden="true"></div>
 		<div class="careers__frame spin" aria-hidden="true"></div>
 		<div class="careers__text">
-			<h2 class="careers__title">به تیم ما بپیوندید</h2>
-			<p class="careers__desc">نیروهای میدانی، همگام‌ساز، اپراتور اسکن و نصاب پلاک کدپستی؛ رزومه خود را برای ما ارسال کنید.</p>
+			<h2 class="careers__title"><?php echo atiyeh_ct( 'home.careers_title' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></h2>
+			<p class="careers__desc"><?php echo atiyeh_ct( 'home.careers_desc' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
 			<ul class="careers__roles" role="list">
 				<?php foreach ( $atiyeh_roles as $role ) : ?>
 					<li class="chip"><?php echo esc_html( $role ); ?></li>

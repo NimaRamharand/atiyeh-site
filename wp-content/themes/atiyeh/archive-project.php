@@ -14,8 +14,8 @@ get_template_part(
 	array(
 		'title'  => $atiyeh_term ? 'پروژه‌های ' . $atiyeh_term->name : 'پروژه‌ها',
 		'kicker' => 'نمونه کارها',
-		'desc'   => 'نمونه‌ای از پروژه‌های پلاک کدپستی و آرشیو دیجیتال اسناد که برای کارفرمایان اجرا شده است.',
-		'img'    => 'plaque-install-gate.webp',
+		'desc'   => (string) atiyeh_c( 'general.projects_desc' ),
+		'img'    => atiyeh_c( 'general.projects_image' ),
 	)
 );
 ?>

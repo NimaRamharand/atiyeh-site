@@ -5,23 +5,18 @@
  * @package Atiyeh
  */
 
-$atiyeh_it = array(
-	array( 'layers', 'سامانه‌ها و نرم‌افزارهای تحت وب', 'طراحی و پیاده‌سازی سامانه‌های اختصاصی، متناسب با فرایندهای سازمان شما.' ),
-	array( 'spark', 'خودکارسازی با هوش مصنوعی', 'سپردن کارهای تکراری مثل دسته‌بندی، پاسخ‌گویی و گزارش‌گیری به دستیارهای هوشمند.' ),
-	array( 'doc', 'استخراج هوشمند اطلاعات از اسناد', 'تبدیل اسناد اسکن‌شده به متن قابل جستجو و بیرون کشیدن اطلاعات کلیدی، به کمک هوش مصنوعی.' ),
-	array( 'chart', 'تحلیل داده و داشبورد مدیریتی', 'نمایش شاخص‌های کلیدی در داشبوردهای گویا، برای تصمیم‌گیری سریع‌تر و دقیق‌تر.' ),
-);
+$atiyeh_it = atiyeh_rows( 'home.informatics_cards' );
 ?>
 <section class="informatics" id="informatics" aria-labelledby="informatics-title">
 	<?php atiyeh_wave( 'M0 0H1440V40C1180 100 900 0 640 50S200 90 0 40Z', 'var(--c-page)', 'informatics__wave' ); ?>
 	<div class="informatics__grid-bg" aria-hidden="true"></div>
 	<div class="container informatics__inner">
 		<div class="informatics__text rvr">
-			<span class="kicker kicker--light">خدمات انفورماتیک</span>
-			<h2 class="section-title" id="informatics-title">از داده تا تصمیم، با هوش مصنوعی</h2>
-			<p class="informatics__lead">در کنار پلاک کدپستی و آرشیو اسناد، راهکارهای نرم‌افزاری و هوشمند برای سازمان‌ها ارائه می‌کنیم. با بهره‌گیری از هوش مصنوعی، کارهای زمان‌بر را خودکار می‌کنیم و داده‌های پراکنده را به اطلاعاتی قابل اتکا برای مدیریت تبدیل می‌کنیم.</p>
+			<span class="kicker kicker--light"><?php echo atiyeh_ct( 'home.informatics_kicker' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
+			<h2 class="section-title" id="informatics-title"><?php echo atiyeh_ct( 'home.informatics_title' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></h2>
+			<p class="informatics__lead"><?php echo atiyeh_ct( 'home.informatics_lead' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
 			<ul class="informatics__cards" role="list">
-				<?php foreach ( $atiyeh_it as [ $atiyeh_icon, $atiyeh_t, $atiyeh_d ] ) : ?>
+				<?php foreach ( $atiyeh_it as [ 'icon' => $atiyeh_icon, 'title' => $atiyeh_t, 'desc' => $atiyeh_d ] ) : ?>
 					<li class="it-card rv">
 						<span class="it-card__icon" aria-hidden="true"><?php echo atiyeh_icon( $atiyeh_icon, 22 ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
 						<b class="it-card__title"><?php echo esc_html( $atiyeh_t ); ?></b>

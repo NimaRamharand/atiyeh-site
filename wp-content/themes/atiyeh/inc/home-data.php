@@ -21,58 +21,31 @@ function atiyeh_page_url( string $slug, string $fallback = '/' ): string {
  * @return array<int, array<string, mixed>>
  */
 function atiyeh_hero_slides(): array {
-	$slides = array(
-		array(
-			'kicker' => 'خدمت اصلی',
-			'title'  => 'پلاک کدپستی، نشانی درست هر ملک',
-			'desc'   => 'تولید، نصب و بهنگام‌سازی پلاک کدپستی در سطح شهر، همراه با کنترل کیفیت میدانی.',
-			'cta'    => 'خدمات پلاک',
-			'bg'     => 'linear-gradient(135deg,#0f3f8a,#1757b8)',
-			'c1'     => '#2a6fd6',
-			'c2'     => '#7ab8ff',
-			'chip'   => 'پلاک کدپستی',
-			'img'    => 'smart-qr-plaque-install.webp',
-			'docs'   => false,
-		),
-		array(
-			'kicker' => 'آرشیو دیجیتال',
-			'title'  => 'اسناد سازمان شما، دیجیتال و در دسترس',
-			'desc'   => 'اسکن عمده اسناد، فهرست‌نویسی و بازیابی سریع؛ بدون دغدغه فضا و فرسودگی کاغذ.',
-			'cta'    => 'آرشیو دیجیتال',
-			'bg'     => 'linear-gradient(135deg,#1f262b,#34404a)',
-			'c1'     => '#134aa0',
-			'c2'     => '#7ab8ff',
-			'chip'   => 'اسکن اسناد',
-			'img'    => 'scan-medical-records-operator.webp',
-			'docs'   => false,
-		),
-		array(
-			'kicker' => 'میدانی',
-			'title'  => 'بهنگام‌سازی کدپستی در سراسر شهر',
-			'desc'   => 'برداشت میدانی و به‌روزرسانی نشانی و کدپستی ساختمان‌ها با نیروهای آموزش‌دیده.',
-			'cta'    => 'بهنگام‌سازی',
-			'bg'     => 'linear-gradient(135deg,#134aa0,#2f3b43)',
-			'c1'     => '#2563c4',
-			'c2'     => '#cfe3ff',
-			'chip'   => 'بهنگام‌سازی',
-			'img'    => 'plaque-install-gate.webp',
-			'docs'   => false,
-		),
-		array(
-			'kicker' => 'خدمات انفورماتیک',
-			'title'  => 'راهکارهای هوشمند، با قدرت هوش مصنوعی',
-			'desc'   => 'سامانه‌های اختصاصی، خودکارسازی فرایندها و تحلیل داده؛ برای سازمانی سریع‌تر، دقیق‌تر و کم‌هزینه‌تر.',
-			'cta'    => 'خدمات انفورماتیک',
-			'href'   => '#informatics',
-			'bg'     => 'linear-gradient(135deg,#0a1a3d,#13306b)',
-			'c1'     => '#102a5c',
-			'c2'     => '#7ab8ff',
-			'chip'   => 'هوش مصنوعی',
-			'img'    => '',
-			'ai'     => true,
-			'docs'   => false,
-		),
+	$styles = array(
+		'blue'  => array( 'linear-gradient(135deg,#0f3f8a,#1757b8)', '#2a6fd6', '#7ab8ff' ),
+		'slate' => array( 'linear-gradient(135deg,#1f262b,#34404a)', '#134aa0', '#7ab8ff' ),
+		'mixed' => array( 'linear-gradient(135deg,#134aa0,#2f3b43)', '#2563c4', '#cfe3ff' ),
+		'navy'  => array( 'linear-gradient(135deg,#0a1a3d,#13306b)', '#102a5c', '#7ab8ff' ),
 	);
+	$slides = array();
+	foreach ( atiyeh_rows( 'home.slides' ) as $r ) {
+		[ $bg, $c1, $c2 ] = $styles[ $r['style'] ] ?? $styles['blue'];
+		$ai       = 'ai' === $r['visual'];
+		$slides[] = array(
+			'kicker'  => $r['kicker'],
+			'title'   => $r['title'],
+			'desc'    => $r['desc'],
+			'cta'     => $r['cta'],
+			'href'    => '' !== $r['link'] ? atiyeh_link( (string) $r['link'] ) : '#products',
+			'bg'      => $bg,
+			'c1'      => $c1,
+			'c2'      => $c2,
+			'chip'    => $r['kicker'],
+			'img_url' => $ai ? '' : atiyeh_img( $r['image'] ),
+			'ai'      => $ai,
+			'docs'    => false,
+		);
+	}
 	$occasion = function_exists( 'atiyeh_core_occasion_slide' ) ? atiyeh_core_occasion_slide() : null;
 	if ( $occasion ) {
 		array_unshift( $slides, $occasion );
@@ -108,13 +81,11 @@ function atiyeh_home_clients(): array {
  * @return array<int, array{0:string,1:string,2:string}>
  */
 function atiyeh_home_areas(): array {
-	return array(
-		array( '۰۱', 'تولید پلاک کدپستی', 'طراحی و ساخت پلاک ماندگار با استاندارد کدپستی' ),
-		array( '۰۲', 'نصب میدانی پلاک', 'نصب پلاک بر سر در ساختمان‌ها با تیم آموزش‌دیده' ),
-		array( '۰۳', 'بهنگام‌سازی کدپستی', 'به‌روزرسانی نشانی و کدپستی واحدها و ساختمان‌ها' ),
-		array( '۰۴', 'کنترل کیفیت نصب', 'بازرسی و تأیید صحت نصب و اطلاعات هر پلاک' ),
-		array( '۰۵', 'اسکن عمده اسناد', 'اسکن سریع و دقیق حجم بالای اسناد سازمانی' ),
-	);
+	$out = array();
+	foreach ( atiyeh_rows( 'home.areas' ) as $i => $r ) {
+		$out[] = array( atiyeh_fa_num( str_pad( (string) ( $i + 1 ), 2, '0', STR_PAD_LEFT ) ), $r['title'], $r['desc'] );
+	}
+	return $out;
 }
 
 /**
@@ -193,10 +164,9 @@ function atiyeh_project_item( WP_Post $p ): array {
  * @return array<int, array{0:string,1:string,2:string}>
  */
 function atiyeh_home_steps(): array {
-	return array(
-		array( '۱', 'ثبت درخواست', 'دریافت نیاز و بررسی اولیه توسط کارشناس' ),
-		array( '۲', 'طراحی و برنامه‌ریزی', 'تعیین نیروها، تجهیزات و زمان‌بندی پروژه' ),
-		array( '۳', 'اجرا', 'نصب میدانی پلاک یا اسکن عمده اسناد با کنترل کیفیت' ),
-		array( '۴', 'گزارش و تحویل', 'تحویل پلاک‌ها و گزارش، یا آرشیو دیجیتال قابل جستجو' ),
-	);
+	$out = array();
+	foreach ( atiyeh_rows( 'home.steps' ) as $i => $r ) {
+		$out[] = array( atiyeh_fa_num( $i + 1 ), $r['title'], $r['desc'] );
+	}
+	return $out;
 }

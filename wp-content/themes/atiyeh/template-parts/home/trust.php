@@ -11,14 +11,14 @@
 	<div class="trust__frame spin" aria-hidden="true"></div>
 	<div class="container trust__inner">
 		<div class="trust__text rvr">
-			<span class="kicker kicker--pale">حسن انجام کار</span>
-			<h2 class="trust__title">سندی بر تخصص و تعهد</h2>
-			<p class="trust__desc">ده‌ها پلاک نصب‌شده، هرکدام با لوح سپاس کارفرمایان. نمونه‌ای از تقدیرنامه‌ها را ببینید.</p>
+			<span class="kicker kicker--pale"><?php echo atiyeh_ct( 'home.trust_kicker' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
+			<h2 class="trust__title"><?php echo atiyeh_ct( 'home.trust_title' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></h2>
+			<p class="trust__desc"><?php echo atiyeh_ct( 'home.trust_desc' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
 			<a class="btn btn--white" href="<?php echo esc_url( post_type_exists( 'appreciation' ) ? (string) get_post_type_archive_link( 'appreciation' ) : home_url( '/appreciations/' ) ); ?>">مشاهده لوح‌های سپاس <span class="ar" aria-hidden="true">←</span></a>
 		</div>
 		<div class="trust__media rvl">
 			<div class="trust__img lift">
-				<img src="<?php echo esc_url( atiyeh_asset( 'img/trust-plaques.webp' ) ); ?>" alt="لوح‌های سپاس کارفرمایان" class="pimg" width="700" height="525" loading="lazy" decoding="async">
+				<img src="<?php echo esc_url( atiyeh_img( atiyeh_c( 'home.trust_image' ) ) ); ?>" alt="لوح‌های سپاس کارفرمایان" class="pimg" width="700" height="525" loading="lazy" decoding="async">
 			</div>
 			<div class="trust__ball float" aria-hidden="true"></div>
 		</div>

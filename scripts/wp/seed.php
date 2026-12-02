@@ -268,6 +268,14 @@ function atiyeh_demo_menu( string $name, string $location, array $items ): void 
 atiyeh_demo_purge();
 update_option( 'blogname', 'آمار پژوهان پارسیان' );
 $atiyeh_pages = atiyeh_demo_pages();
+// Operator-edited texts (پیشخوان ← محتوای سایت) go back to the defaults on a local reset.
+delete_option( 'atiyeh_content' );
+// Service pages under «خدمات» (on the live site they are created once by the theme itself).
+if ( function_exists( 'atiyeh_service_install' ) ) {
+	$atiyeh_made = atiyeh_service_install( true );
+	update_option( 'atiyeh_services_version', ATIYEH_SERVICES_VERSION );
+	WP_CLI::log( sprintf( '  %d صفحه خدمت ساخته شد', $atiyeh_made ) );
+}
 atiyeh_demo_seo( $atiyeh_pages );
 
 atiyeh_demo_menu(

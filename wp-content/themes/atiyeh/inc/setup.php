@@ -15,6 +15,8 @@ add_action(
 		add_theme_support( 'html5', array( 'search-form', 'gallery', 'caption', 'style', 'script', 'navigation-widgets' ) );
 		add_theme_support( 'custom-logo', array( 'height' => 84, 'width' => 84, 'flex-width' => true ) );
 		add_theme_support( 'editor-styles' );
+		// Page summary = the text under the title in the page header (operator-editable).
+		add_post_type_support( 'page', 'excerpt' );
 		register_nav_menus(
 			array(
 				'primary' => 'منوی اصلی (هدر)',

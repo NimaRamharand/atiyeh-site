@@ -13,19 +13,18 @@ while ( have_posts() ) :
 	?>
 	<section class="container split-intro split-intro--card">
 		<div class="split-intro__text rvl">
-			<span class="kicker">داستان ما</span>
-			<h2 class="section-title">از نشانی هر ملک تا هر برگ سند</h2>
+			<span class="kicker"><?php echo atiyeh_ct( 'company.kicker' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
+			<h2 class="section-title"><?php echo atiyeh_ct( 'company.title' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></h2>
 			<div class="prose split-intro__prose"><?php echo $atiyeh_intro ? $atiyeh_intro : '<p>[ متن معرفی شرکت ]</p>'; // phpcs:ignore WordPress.Security.EscapeOutput ?></div>
 			<dl class="facts">
-				<div class="facts__item"><dt>آغاز فعالیت</dt><dd>۱۳۸۸</dd></div>
-				<div class="facts__item"><dt>شماره ثبت</dt><dd><?php echo esc_html( atiyeh_contact( 'regno' ) ); ?></dd></div>
-				<div class="facts__item"><dt>دفتر مرکزی</dt><dd>اصفهان</dd></div>
-				<div class="facts__item"><dt>مدیرعامل</dt><dd><?php echo esc_html( atiyeh_contact( 'ceo' ) ); ?></dd></div>
+				<?php foreach ( atiyeh_rows( 'company.facts' ) as $atiyeh_f ) : ?>
+					<div class="facts__item"><dt><?php echo esc_html( $atiyeh_f['label'] ); ?></dt><dd><?php echo esc_html( $atiyeh_f['value'] ); ?></dd></div>
+				<?php endforeach; ?>
 			</dl>
 			<?php get_template_part( 'template-parts/blocks/profile-download' ); ?>
 		</div>
 		<div class="arch-img rvr">
-			<div class="arch-img__frame rvc"><img class="pimg" src="<?php echo esc_url( atiyeh_asset( 'img/plaque-install-officials.webp' ) ); ?>" alt="نصب پلاک کدپستی توسط تیم آمار پژوهان پارسیان" width="1280" height="960" loading="lazy" decoding="async"></div>
+			<div class="arch-img__frame rvc"><img class="pimg" src="<?php echo esc_url( atiyeh_img( atiyeh_c( 'company.image' ) ) ); ?>" alt="نصب پلاک کدپستی توسط تیم آمار پژوهان پارسیان" width="1280" height="960" loading="lazy" decoding="async"></div>
 			<div class="arch-img__ball float" aria-hidden="true"></div>
 			<div class="arch-img__frame2 spin" aria-hidden="true"></div>
 		</div>
@@ -33,8 +32,8 @@ while ( have_posts() ) :
 
 	<section class="container quote-band rvs">
 		<div class="quote-band__mark" aria-hidden="true">«</div>
-		<p class="quote-band__text split-me">نشانی دقیق و اسناد ماندگار، برای شهری منظم‌تر.</p>
-		<span class="quote-band__by">رسالت آمار پژوهان پارسیان</span>
+		<p class="quote-band__text split-me"><?php echo atiyeh_ct( 'company.quote' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
+		<span class="quote-band__by"><?php echo atiyeh_ct( 'company.quote_by' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
 	</section>
 
 	<?php
@@ -43,8 +42,8 @@ while ( have_posts() ) :
 		null,
 		array(
 			'items'  => atiyeh_reasons(),
-			'kicker' => 'چرا ما',
-			'title'  => 'شش دلیل برای انتخاب ما',
+			'kicker' => (string) atiyeh_c( 'company.reasons_kicker' ),
+			'title'  => (string) atiyeh_c( 'company.reasons_title' ),
 			'cols'   => 3,
 		)
 	);

@@ -12,9 +12,9 @@ $atiyeh_form = apply_filters( 'atiyeh_request_form_html', '' );
 	<div class="request__card rvs">
 		<div class="request__intro">
 			<div class="request__frame spin" aria-hidden="true"></div>
-			<span class="kicker kicker--pale">درخواست خدمات</span>
-			<h2 class="request__title">پروژه‌تان را برای ما بنویسید</h2>
-			<p class="request__desc">فرم را تکمیل کنید تا کارشناسان ما برای بررسی و ارائه پیشنهاد با شما تماس بگیرند.</p>
+			<span class="kicker kicker--pale"><?php echo atiyeh_ct( 'home.request_kicker' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
+			<h2 class="request__title"><?php echo atiyeh_ct( 'home.request_title' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></h2>
+			<p class="request__desc"><?php echo atiyeh_ct( 'home.request_desc' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></p>
 			<div class="request__btns">
 				<a class="btn btn--white" href="<?php echo esc_url( atiyeh_page_url( 'contact', '/#contact' ) ); ?>">تماس با ما <span class="ar" aria-hidden="true">←</span></a>
 				<a class="btn btn--ghost" href="<?php echo esc_url( atiyeh_page_url( 'careers', '/#careers' ) ); ?>">همکاری با ما <span class="ar" aria-hidden="true">←</span></a>

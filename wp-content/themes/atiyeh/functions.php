@@ -19,6 +19,12 @@ define( 'ATIYEH_URI', get_template_directory_uri() );
 require ATIYEH_DIR . '/inc/helpers.php';
 require ATIYEH_DIR . '/inc/setup.php';
 require ATIYEH_DIR . '/inc/customizer.php';
+require ATIYEH_DIR . '/inc/content/fields.php';
+require ATIYEH_DIR . '/inc/content/store.php';
+require ATIYEH_DIR . '/inc/content/services.php';
+if ( is_admin() ) {
+	require ATIYEH_DIR . '/inc/content/admin.php';
+}
 require ATIYEH_DIR . '/inc/home-data.php';
 require ATIYEH_DIR . '/inc/page-data.php';
 require ATIYEH_DIR . '/inc/seo.php';

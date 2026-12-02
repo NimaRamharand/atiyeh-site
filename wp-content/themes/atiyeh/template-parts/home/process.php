@@ -7,7 +7,7 @@
 
 ?>
 <section class="process container" aria-labelledby="process-title">
-	<div class="process__head rv"><span class="kicker">روش کار</span><h2 class="section-title" id="process-title">از درخواست تا تحویل، در چهار گام</h2></div>
+	<div class="process__head rv"><span class="kicker"><?php echo atiyeh_ct( 'home.process_kicker' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span><h2 class="section-title" id="process-title"><?php echo atiyeh_ct( 'home.process_title' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></h2></div>
 	<ol class="process__grid" data-seen>
 		<?php foreach ( atiyeh_home_steps() as [ $n, $title, $desc ] ) : ?>
 			<li class="step sweep rv">
