@@ -11,7 +11,11 @@
     "fonts": "node scripts/copy-fonts.mjs",
     "start:lite": "node scripts/start.mjs --lite",
     "reset-demo:lite": "node scripts/reset-demo.mjs --lite",
-    "deploy": "node scripts/deploy.mjs"
+    "deploy": "node scripts/deploy.mjs check",
+    "deploy:staging": "node scripts/deploy.mjs send:staging",
+    "deploy:live": "node scripts/deploy.mjs send:live",
+    "rollback:staging": "node scripts/deploy.mjs rollback:staging",
+    "rollback:live": "node scripts/deploy.mjs rollback:live"
   },
   "devDependencies": {
     "basic-ftp": "^5.3.1",

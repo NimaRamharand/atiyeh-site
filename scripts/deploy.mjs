@@ -1,34 +1,42 @@
-// Sends the theme and the atiyeh-core plugin to the live host over FTP.
+// Sends the theme and the atiyeh-core plugin to the host over FTP(S).
 // Content, database, uploads, form entries and résumés on the host are never touched.
 //
-//   npm run deploy          → upload
-//   npm run deploy -- --dry → only check the connection and list what would be sent
+//   npm run deploy            → CHECK ONLY: connects, shows what would be sent. Sends nothing.
+//   npm run deploy:staging    → sends to the test copy of the site (asks for confirmation)
+//   npm run deploy:live       → sends to the real site (asks for confirmation)
+//   npm run rollback:staging  → puts back the version that was there before the last send
+//   npm run rollback:live
 //
-// Settings come from a `.env` file in the project root (never committed):
-//   FTP_SERVER=ftp.amarpp.com
-//   FTP_USERNAME=name@amarpp.com
-//   FTP_PASSWORD=...
-//   FTP_DIR=wp-content          # path of wp-content as seen from the FTP account's own folder
-//   FTP_SECURE=true             # FTPS (explicit TLS); set to false only if the host has no TLS
+// (Modes are separate npm scripts on purpose: PowerShell strips «--», so «npm run deploy -- --dry»
+// would not reach this script.)
 //
-// Each folder is uploaded next to the live one as «<name>.uploading» and then swapped in with two
-// renames, so visitors never see a half-uploaded theme. The previous version is moved to
-// wp-content/atiyeh-deploy-backup/ (outside themes/ and plugins/, so WordPress does not list it).
+// Settings: `.env` in the project root (never committed), see .env.example.
+//
+// How a send works, per folder (themes/atiyeh, plugins/atiyeh-core):
+//   1. upload to wp-content/atiyeh-deploy/incoming/…   (outside themes/ and plugins/: WordPress ignores it)
+//   2. move the live folder to wp-content/atiyeh-deploy/previous/…
+//   3. move the uploaded folder into place
+// If the upload breaks halfway, step 2–3 never run and the site keeps the old version.
 import { Client } from 'basic-ftp';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { createInterface } from 'node:readline/promises';
 import { ROOT } from './lib.mjs';
 
-const dry = process.argv.includes('--dry');
+const arg = process.argv[2] || 'check';
+const [action, target] = arg.includes(':') ? arg.split(':') : [arg, 'live'];
+if (!['check', 'send', 'rollback'].includes(action) || !['live', 'staging'].includes(target)) fail(`دستور نامعتبر: ${arg}`);
+
 const env = loadEnv(join(ROOT, '.env'));
 for (const key of ['FTP_SERVER', 'FTP_USERNAME', 'FTP_PASSWORD']) {
   if (!env[key]) fail(`مقدار ${key} در فایل .env نیست. نمونه: .env.example`);
 }
-const remoteBase = (env.FTP_DIR || 'wp-content').replace(/\/+$/, '');
-const parts = [
-  ['themes', 'atiyeh'],
-  ['plugins', 'atiyeh-core'],
-];
+const dirKey = target === 'staging' ? 'FTP_DIR_STAGING' : 'FTP_DIR';
+if (target === 'staging' && !env.FTP_DIR_STAGING) fail('برای نسخه آزمایشی، FTP_DIR_STAGING را در .env بنویسید.');
+const base = (env[dirKey] || 'wp-content').replace(/\/+$/, '');
+const work = `${base}/atiyeh-deploy`;
+const parts = [['themes', 'atiyeh'], ['plugins', 'atiyeh-core']];
+const label = target === 'staging' ? 'نسخه آزمایشی (staging)' : 'سایت اصلی';
 
 const client = new Client(60_000);
 try {
@@ -40,52 +48,115 @@ try {
     secure: env.FTP_SECURE !== 'false',
     secureOptions: { rejectUnauthorized: env.FTP_TLS_STRICT === 'true' },
   });
-  console.log('✔ اتصال به هاست برقرار شد');
+  console.log(`✔ اتصال برقرار شد — مقصد: ${label} (${base})`);
+  await checkTarget(base);
 
-  // Sanity check: the target must look like a WordPress wp-content folder.
-  let top;
-  try {
-    top = (await client.list(remoteBase)).map((f) => f.name);
-  } catch {
-    const here = (await client.list('/')).map((f) => f.name).join(', ');
-    fail(`مسیر «${remoteBase}» روی هاست پیدا نشد. FTP_DIR را درست کنید. پوشه‌هایی که این اکانت FTP می‌بیند: ${here || '(خالی)'}`);
+  if (action === 'check') {
+    for (const [kind, name] of parts) {
+      console.log(`• ${kind}/${name}: ${countFiles(join(ROOT, 'wp-content', kind, name))} فایل آماده ارسال`);
+    }
+    await report();
+    console.log('\n✔ فقط بررسی بود؛ چیزی ارسال نشد.');
+    console.log('  ارسال به نسخه آزمایشی: npm run deploy:staging');
+    console.log('  ارسال به سایت اصلی:   npm run deploy:live');
+  } else if (action === 'send') {
+    await confirm(`قالب و افزونه روی «${label}» جایگزین شوند؟ برای ادامه «بله» یا yes بنویسید: `);
+    await cleanupLegacy();
+    for (const [kind, name] of parts) await send(kind, name);
+    console.log(`\n✔ ${label} به‌روز شد. صفحه را با Ctrl+F5 تازه کنید.`);
+    console.log(`  اگر مشکلی دیدید: npm run rollback:${target}`);
+  } else {
+    await confirm(`نسخه قبلی روی «${label}» برگردانده شود؟ برای ادامه «بله» یا yes بنویسید: `);
+    for (const [kind, name] of parts) await rollback(kind, name);
+    console.log(`\n✔ نسخه قبلی روی ${label} برگشت.`);
   }
-  if (!top.includes('themes') || !top.includes('plugins')) {
-    fail(`در مسیر «${remoteBase}» پوشه‌های themes و plugins پیدا نشد. FTP_DIR را بررسی کنید. محتویات: ${top.join(', ')}`);
-  }
-
-  for (const [kind, name] of parts) {
-    const local = join(ROOT, 'wp-content', kind, name);
-    const dir = `${remoteBase}/${kind}`;
-    const files = countFiles(local);
-    if (dry) { console.log(`• ${kind}/${name}: ${files} فایل آماده ارسال`); continue; }
-
-    console.log(`▸ ارسال ${kind}/${name} (${files} فایل)…`);
-    await removeIfExists(`${dir}/${name}.uploading`);
-    await client.ensureDir(`${dir}/${name}.uploading`);
-    await client.cd('/');
-    await client.uploadFromDir(local, `${dir}/${name}.uploading`);
-    await client.cd('/');
-
-    const backup = `${remoteBase}/atiyeh-deploy-backup`;
-    await client.ensureDir(backup);
-    await client.cd('/');
-    const names = (await client.list(dir)).map((f) => f.name);
-    await removeIfExists(`${backup}/${kind}-${name}`);
-    if (names.includes(name)) await client.rename(`${dir}/${name}`, `${backup}/${kind}-${name}`);
-    await client.rename(`${dir}/${name}.uploading`, `${dir}/${name}`);
-    console.log(`✔ ${kind}/${name} به‌روز شد (نسخه قبلی در atiyeh-deploy-backup)`);
-  }
-  console.log(dry ? '\n✔ بررسی تمام شد؛ چیزی ارسال نشد.' : '\n✔ سایت به‌روز شد. صفحه را با Ctrl+F5 تازه کنید.');
 } catch (err) {
-  fail(`ارسال ناموفق بود: ${err.message}`);
+  fail(`ناموفق بود: ${err.message}\n  سایت با نسخه قبلی کار می‌کند؛ جایگزینی فقط بعد از کامل شدن آپلود انجام می‌شود.`);
 } finally {
   client.close();
 }
 
-async function removeIfExists(path) {
-  try { await client.removeDir(path); } catch { /* not there */ }
+async function send(kind, name) {
+  const local = join(ROOT, 'wp-content', kind, name);
+  const live = `${base}/${kind}/${name}`;
+  const incoming = `${work}/incoming/${kind}-${name}`;
+  const previous = `${work}/previous/${kind}-${name}`;
+  console.log(`▸ آپلود ${kind}/${name} (${countFiles(local)} فایل)…`);
+  await removeDir(incoming);
+  await client.ensureDir(incoming);
   await client.cd('/');
+  await client.uploadFromDir(local, incoming);
+  await client.cd('/');
+  await client.ensureDir(`${work}/previous`);
+  await client.cd('/');
+  await removeDir(previous);
+  if (await exists(live)) await client.rename(live, previous);
+  await client.rename(incoming, live);
+  console.log(`✔ ${kind}/${name} جایگزین شد`);
+}
+
+async function rollback(kind, name) {
+  const live = `${base}/${kind}/${name}`;
+  const previous = `${work}/previous/${kind}-${name}`;
+  if (!(await exists(previous))) { console.log(`• ${kind}/${name}: نسخه قبلی وجود ندارد؛ دست نخورد`); return; }
+  const swap = `${work}/swap-${kind}-${name}`;
+  await removeDir(swap);
+  if (await exists(live)) await client.rename(live, swap);
+  await client.rename(previous, live);
+  if (await exists(swap)) await client.rename(swap, previous); // rollback again = back to the newer one
+  console.log(`✔ ${kind}/${name} به نسخه قبلی برگشت`);
+}
+
+// Folders left by the first version of this script inside themes/ and plugins/.
+async function cleanupLegacy() {
+  for (const [kind, name] of parts) {
+    for (const suffix of ['.uploading', '.previous']) await removeDir(`${base}/${kind}/${name}${suffix}`);
+  }
+}
+
+async function report() {
+  for (const [kind, name] of parts) {
+    const leftovers = [`${base}/${kind}/${name}.uploading`, `${base}/${kind}/${name}.previous`];
+    for (const p of leftovers) if (await exists(p)) console.log(`  ⚠ پوشه اضافه «${p}» روی هاست هست؛ در ارسال بعدی پاک می‌شود.`);
+    console.log(`  نسخه قبلی برای برگرداندن ${kind}/${name}: ${(await exists(`${work}/previous/${kind}-${name}`)) ? 'موجود' : 'ندارد'}`);
+  }
+}
+
+async function checkTarget(path) {
+  let names;
+  try {
+    names = (await client.list(path)).map((f) => f.name);
+  } catch {
+    const here = (await client.list('/')).map((f) => f.name).join(', ');
+    fail(`مسیر «${path}» روی هاست پیدا نشد. ${dirKey} را در .env درست کنید. پوشه‌هایی که این اکانت FTP می‌بیند: ${here || '(خالی)'}`);
+  }
+  if (!names.includes('themes') || !names.includes('plugins')) {
+    fail(`«${path}» پوشه wp-content وردپرس نیست (themes و plugins ندارد). محتویات: ${names.join(', ')}`);
+  }
+}
+
+async function exists(path) {
+  const i = path.lastIndexOf('/');
+  try {
+    return (await client.list(path.slice(0, i) || '/')).some((f) => f.name === path.slice(i + 1));
+  } catch {
+    return false;
+  } finally {
+    await client.cd('/');
+  }
+}
+
+async function removeDir(path) {
+  if (await exists(path)) await client.removeDir(path);
+  await client.cd('/');
+}
+
+async function confirm(question) {
+  if (process.argv.includes('--yes')) return;
+  const rl = createInterface({ input: process.stdin, output: process.stdout });
+  const answer = (await rl.question(question)).trim().toLowerCase();
+  rl.close();
+  if (!['بله', 'yes', 'y'].includes(answer)) fail('لغو شد؛ چیزی تغییر نکرد.');
 }
 
 function countFiles(dir) {
