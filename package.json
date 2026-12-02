@@ -10,9 +10,11 @@
     "destroy": "docker compose down -v",
     "fonts": "node scripts/copy-fonts.mjs",
     "start:lite": "node scripts/start.mjs --lite",
-    "reset-demo:lite": "node scripts/reset-demo.mjs --lite"
+    "reset-demo:lite": "node scripts/reset-demo.mjs --lite",
+    "deploy": "node scripts/deploy.mjs"
   },
   "devDependencies": {
+    "basic-ftp": "^5.3.1",
     "vazirmatn": "^33.0.3"
   }
 }
