@@ -45,7 +45,7 @@ try {
   if (action === 'send') await confirm(`قالب و افزونه روی «${label}» جایگزین شوند؟ برای ادامه «بله» یا yes بنویسید: `);
   if (action === 'rollback') await confirm(`نسخه قبلی روی «${label}» برگردانده شود؟ برای ادامه «بله» یا yes بنویسید: `);
 
-  await connect();
+  await withRetry(() => connect(), 4, false);
   console.log(`✔ اتصال برقرار شد — مقصد: ${label} (${base})`);
   await checkTarget(base);
 
@@ -75,6 +75,8 @@ try {
 async function connect() {
   client.close();
   client = new Client(60_000);
+  client.ftp.verbose = env.FTP_VERBOSE === 'true';
+  console.log(`… اتصال به ${env.FTP_SERVER}`);
   await client.access({
     host: env.FTP_SERVER,
     port: Number(env.FTP_PORT || 21),
@@ -86,15 +88,16 @@ async function connect() {
 }
 
 // Every step is safe to repeat, so a dropped connection is reopened and the step run again.
-async function withRetry(step, tries = 3) {
+// The initial connect is retried the same way (reconnect = false: the step itself connects).
+async function withRetry(step, tries = 3, reconnect = true) {
   for (let i = 1; ; i++) {
     try {
       return await step();
     } catch (err) {
       if (i >= tries) throw err;
-      console.log(`  ⚠ اتصال قطع شد (${err.message})؛ اتصال دوباره و تلاش ${i + 1} از ${tries}…`);
-      await new Promise((r) => setTimeout(r, 3000 * i));
-      await connect();
+      console.log(`  ⚠ ${reconnect ? 'اتصال قطع شد' : 'اتصال برقرار نشد'} (${err.message})؛ تلاش ${i + 1} از ${tries} تا چند ثانیه دیگر…`);
+      await new Promise((r) => setTimeout(r, 5000 * i));
+      if (reconnect) await withRetry(() => connect(), 3, false);
     }
   }
 }
