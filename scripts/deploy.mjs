@@ -38,16 +38,14 @@ const work = `${base}/atiyeh-deploy`;
 const parts = [['themes', 'atiyeh'], ['plugins', 'atiyeh-core']];
 const label = target === 'staging' ? 'نسخه آزمایشی (staging)' : 'سایت اصلی';
 
-const client = new Client(60_000);
+let client = new Client(60_000);
 try {
-  await client.access({
-    host: env.FTP_SERVER,
-    port: Number(env.FTP_PORT || 21),
-    user: env.FTP_USERNAME,
-    password: env.FTP_PASSWORD,
-    secure: env.FTP_SECURE !== 'false',
-    secureOptions: { rejectUnauthorized: env.FTP_TLS_STRICT === 'true' },
-  });
+  // Ask BEFORE connecting: an FTP connection left idle while waiting for the answer is dropped by
+  // the host («Timeout (control socket)»).
+  if (action === 'send') await confirm(`قالب و افزونه روی «${label}» جایگزین شوند؟ برای ادامه «بله» یا yes بنویسید: `);
+  if (action === 'rollback') await confirm(`نسخه قبلی روی «${label}» برگردانده شود؟ برای ادامه «بله» یا yes بنویسید: `);
+
+  await connect();
   console.log(`✔ اتصال برقرار شد — مقصد: ${label} (${base})`);
   await checkTarget(base);
 
@@ -60,20 +58,45 @@ try {
     console.log('  ارسال به نسخه آزمایشی: npm run deploy:staging');
     console.log('  ارسال به سایت اصلی:   npm run deploy:live');
   } else if (action === 'send') {
-    await confirm(`قالب و افزونه روی «${label}» جایگزین شوند؟ برای ادامه «بله» یا yes بنویسید: `);
-    await cleanupLegacy();
-    for (const [kind, name] of parts) await send(kind, name);
+    await withRetry(() => cleanupLegacy());
+    for (const [kind, name] of parts) await withRetry(() => send(kind, name));
     console.log(`\n✔ ${label} به‌روز شد. صفحه را با Ctrl+F5 تازه کنید.`);
     console.log(`  اگر مشکلی دیدید: npm run rollback:${target}`);
   } else {
-    await confirm(`نسخه قبلی روی «${label}» برگردانده شود؟ برای ادامه «بله» یا yes بنویسید: `);
-    for (const [kind, name] of parts) await rollback(kind, name);
+    for (const [kind, name] of parts) await withRetry(() => rollback(kind, name));
     console.log(`\n✔ نسخه قبلی روی ${label} برگشت.`);
   }
 } catch (err) {
-  fail(`ناموفق بود: ${err.message}\n  سایت با نسخه قبلی کار می‌کند؛ جایگزینی فقط بعد از کامل شدن آپلود انجام می‌شود.`);
+  fail(`ناموفق بود: ${err.message}\n  سایت با نسخه قبلی کار می‌کند؛ جایگزینی فقط بعد از کامل شدن آپلود انجام می‌شود.\n  دوباره همان دستور را بزنید؛ از نو و امن ادامه می‌دهد.`);
 } finally {
   client.close();
+}
+
+async function connect() {
+  client.close();
+  client = new Client(60_000);
+  await client.access({
+    host: env.FTP_SERVER,
+    port: Number(env.FTP_PORT || 21),
+    user: env.FTP_USERNAME,
+    password: env.FTP_PASSWORD,
+    secure: env.FTP_SECURE !== 'false',
+    secureOptions: { rejectUnauthorized: env.FTP_TLS_STRICT === 'true' },
+  });
+}
+
+// Every step is safe to repeat, so a dropped connection is reopened and the step run again.
+async function withRetry(step, tries = 3) {
+  for (let i = 1; ; i++) {
+    try {
+      return await step();
+    } catch (err) {
+      if (i >= tries) throw err;
+      console.log(`  ⚠ اتصال قطع شد (${err.message})؛ اتصال دوباره و تلاش ${i + 1} از ${tries}…`);
+      await new Promise((r) => setTimeout(r, 3000 * i));
+      await connect();
+    }
+  }
 }
 
 async function send(kind, name) {
@@ -89,8 +112,11 @@ async function send(kind, name) {
   await client.cd('/');
   await client.ensureDir(`${work}/previous`);
   await client.cd('/');
-  await removeDir(previous);
-  if (await exists(live)) await client.rename(live, previous);
+  // If a retry finds no live folder, the old one is already in previous/: keep it there.
+  if (await exists(live)) {
+    await removeDir(previous);
+    await client.rename(live, previous);
+  }
   await client.rename(incoming, live);
   console.log(`✔ ${kind}/${name} جایگزین شد`);
 }
