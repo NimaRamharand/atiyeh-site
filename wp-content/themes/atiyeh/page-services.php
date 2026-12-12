@@ -14,11 +14,14 @@ while ( have_posts() ) :
 		null,
 		array(
 			'kicker' => 'خدمات',
-			'desc'   => 'پلاک کدپستی، آرشیو الکترونیک اسناد، آمار و داده، مشاوره خرید اسکنر و خدمات انفورماتیک؛ همه در یک مجموعه.',
-			'img'    => 'plaque-install-gate.webp',
+			'desc'   => atiyeh_c( 'services.hero_desc' ),
+			'img'    => atiyeh_c( 'services.hero_img' ),
 		)
 	);
 	$atiyeh_intro = atiyeh_page_intro();
+	if ( '' === $atiyeh_intro && '' !== trim( (string) atiyeh_c( 'services.intro' ) ) ) {
+		$atiyeh_intro = wpautop( wp_kses( (string) atiyeh_c( 'services.intro' ), atiyeh_html_allowed() ) );
+	}
 	if ( $atiyeh_intro ) {
 		echo '<div class="container"><div class="team__intro team__intro--top prose rv">' . $atiyeh_intro . '</div></div>'; // phpcs:ignore WordPress.Security.EscapeOutput
 	}

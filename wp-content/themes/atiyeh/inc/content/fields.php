@@ -167,8 +167,11 @@ function atiyeh_content_groups(): array {
 		),
 		'services' => array(
 			'title'  => 'خدمات',
-			'desc'   => 'متن هر خدمت، ویژگی‌ها و پرسش‌های متداولش در «برگه‌ها ← خدمات ← نام خدمت» ویرایش می‌شود. این‌جا فقط بخش‌های مشترک است.',
+			'desc'   => 'صفحه «خدمات» (فهرست). عنوان، متن و تصویر هر کارت، و متن، ویژگی‌ها و پرسش‌های هر خدمت، در «برگه‌ها ← خدمات ← نام خدمت» ویرایش می‌شود (عنوان، «خلاصه» و «تصویر شاخص» همان برگه).',
 			'fields' => array(
+				'services.hero_desc'    => array( 'type' => 'textarea', 'label' => 'بالای صفحه: متن زیر عنوان', 'default' => 'پلاک کدپستی، آرشیو الکترونیک اسناد، آمار و داده، مشاوره خرید اسکنر و خدمات انفورماتیک؛ همه در یک مجموعه.' ),
+				'services.hero_img'     => array( 'type' => 'image', 'label' => 'بالای صفحه: تصویر', 'default' => 'plaque-install-gate.webp' ),
+				'services.intro'        => array( 'type' => 'html', 'label' => 'متن مقدمه (اختیاری، زیر بخش بالا)', 'default' => '' ),
 				'services.cards_kicker' => array( 'type' => 'text', 'label' => 'صفحه خدمات: برچسب فهرست خدمات', 'default' => 'خدمات ما' ),
 				'services.cards_title'  => array( 'type' => 'text', 'label' => 'صفحه خدمات: تیتر فهرست خدمات', 'default' => 'یک مجموعه، پنج تخصص' ),
 			),

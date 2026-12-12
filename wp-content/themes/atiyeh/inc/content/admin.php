@@ -242,21 +242,55 @@ function atiyeh_content_row( array $def, string $name, string $i, array $row ): 
 	echo '</div></div>';
 }
 
-// Links from the page editor to the matching content screen.
+/**
+ * The «محتوای سایت» screen that holds a page's texts, or '' for pages whose text is in the editor.
+ */
+function atiyeh_content_group_for_page( int $post_id ): string {
+	if ( $post_id && (int) get_option( 'page_on_front' ) === $post_id ) {
+		return 'home';
+	}
+	$map = array( 'about' => 'about', 'company' => 'company', 'management' => 'team', 'licenses' => 'licenses', 'org-chart' => 'org', 'careers' => 'careers', 'contact' => 'contact', 'request' => 'contact', 'services' => 'services' );
+	return $map[ (string) get_post_field( 'post_name', $post_id ) ] ?? '';
+}
+
+// Front end: admin-bar link to the matching content screen.
 add_action(
 	'admin_bar_menu',
 	static function ( WP_Admin_Bar $bar ): void {
 		if ( is_admin() || ! current_user_can( ATIYEH_CONTENT_CAP ) ) {
 			return;
 		}
-		$group = is_front_page() ? 'home' : '';
-		if ( ! $group && is_page() ) {
-			$map   = array( 'about' => 'about', 'company' => 'company', 'management' => 'team', 'licenses' => 'licenses', 'org-chart' => 'org', 'careers' => 'careers', 'contact' => 'contact', 'request' => 'contact', 'services' => 'services' );
-			$group = $map[ get_post_field( 'post_name', get_queried_object_id() ) ] ?? '';
-		}
+		$group = is_front_page() ? 'home' : ( is_page() ? atiyeh_content_group_for_page( get_queried_object_id() ) : '' );
 		if ( $group ) {
 			$bar->add_node( array( 'id' => 'atiyeh-content', 'title' => 'ویرایش متن‌های این صفحه', 'href' => admin_url( 'admin.php?page=atiyeh-content-' . $group ) ) );
 		}
 	},
 	80
+);
+
+// Page editor: on pages built by the theme, say where their texts and images are edited.
+add_action(
+	'enqueue_block_editor_assets',
+	static function (): void {
+		$screen = get_current_screen();
+		$post   = get_post();
+		if ( ! $screen || 'page' !== $screen->post_type || ! $post ) {
+			return;
+		}
+		$group = atiyeh_content_group_for_page( (int) $post->ID );
+		if ( ! $group ) {
+			return;
+		}
+		$title = atiyeh_content_groups()[ $group ]['title'] ?? '';
+		$msg   = 'متن‌ها و تصاویر این صفحه از منوی «محتوای سایت ← ' . $title . '» ویرایش می‌شوند.'
+			. ( 'services' === $group ? ' متن و تصویر هر کارت خدمت در زیربرگه همان خدمت است (برگه‌ها ← خدمات ← نام خدمت).' : '' )
+			. ' این‌جا فقط عنوان، «خلاصه» (متن زیر عنوان بالای صفحه) و «تصویر شاخص» (تصویر بالای صفحه) اثر دارد؛ متنی که در بدنه بنویسید، به‌عنوان مقدمه بالای صفحه نمایش داده می‌شود.';
+		$js    = sprintf(
+			'wp.domReady(function(){wp.data.dispatch("core/notices").createNotice("info",%s,{id:"atiyeh-content-where",isDismissible:false,actions:[{label:%s,url:%s}]});});',
+			wp_json_encode( $msg ),
+			wp_json_encode( 'رفتن به «محتوای سایت ← ' . $title . '»' ),
+			wp_json_encode( admin_url( 'admin.php?page=atiyeh-content-' . $group ) )
+		);
+		wp_add_inline_script( 'wp-notices', $js );
+	}
 );
